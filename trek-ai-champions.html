@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Champions Proposal – Trek Sales Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --trek-red: #E31837;
+    --trek-dark: #0A0A0A;
+    --trek-gray: #1A1A1A;
+    --trek-mid: #2E2E2E;
+    --trek-light: #F5F5F5;
+    --trek-muted: #888888;
+    --trek-white: #FFFFFF;
+    --accent: #E31837;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--trek-dark);
+    color: var(--trek-white);
+    overflow-x: hidden;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--trek-red);
+    z-index: 1000;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* ── NAV DOTS ── */
+  #nav-dots {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active {
+    background: var(--trek-red);
+    border-color: var(--trek-red);
+  }
+
+  /* ── SECTIONS ── */
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 80px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  .fade-in {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .fade-in.visible { opacity: 1; }
+
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.35s; }
+  .delay-4 { transition-delay: 0.5s; }
+  .delay-5 { transition-delay: 0.65s; }
+  .delay-6 { transition-delay: 0.8s; }
+
+  /* ── SLIDE 1: HERO ── */
+  #slide-1 {
+    background: var(--trek-dark);
+    text-align: center;
+  }
+  #slide-1::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(227,24,55,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .trek-wordmark {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: var(--trek-red);
+    margin-bottom: 48px;
+    text-transform: uppercase;
+  }
+
+  .hero-eyebrow {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--trek-muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 100px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: var(--trek-white);
+    margin-bottom: 8px;
+  }
+
+  .hero-title .red { color: var(--trek-red); }
+
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--trek-muted);
+    font-weight: 300;
+    margin-top: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-line {
+    width: 60px;
+    height: 2px;
+    background: var(--trek-red);
+    margin: 32px auto;
+  }
+
+  .hero-meta {
+    font-size: 12px;
+    color: var(--trek-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── SLIDE 2: PROBLEM ── */
+  #slide-2 { background: var(--trek-dark); }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--trek-red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1;
+    color: var(--trek-white);
+    margin-bottom: 48px;
+    letter-spacing: 1px;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .problem-card {
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    padding: 28px 24px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .problem-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .problem-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--trek-white);
+  }
+
+  .problem-card p {
+    font-size: 13px;
+    color: var(--trek-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .time-stat {
+    margin-top: 48px;
+    text-align: center;
+  }
+
+  .time-stat .big-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--trek-red);
+    line-height: 1;
+  }
+
+  .time-stat p {
+    font-size: 15px;
+    color: var(--trek-muted);
+    margin-top: 4px;
+  }
+
+  /* ── SLIDE 3: BEFORE ── */
+  #slide-3 { background: #0F0F0F; }
+
+  .workflow-container {
+    max-width: 800px;
+    width: 100%;
+  }
+
+  .workflow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+  }
+
+  .workflow-step:last-child { border-bottom: none; }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--trek-muted);
+    min-width: 28px;
+    padding-top: 2px;
+  }
+
+  .step-content h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--trek-white);
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 13px;
+    color: var(--trek-muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .step-badge {
+    margin-left: auto;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #555;
+    background: rgba(255,255,255,0.04);
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .before-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #555;
+    text-transform: uppercase;
+    border: 1px solid #333;
+    padding: 6px 16px;
+    margin-bottom: 32px;
+    border-radius: 2px;
+  }
+
+  .verdict {
+    margin-top: 40px;
+    text-align: center;
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+  }
+
+  .verdict-word {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: #444;
+  }
+
+  /* ── SLIDE 4: TRANSITION ── */
+  #slide-4 {
+    background: var(--trek-red);
+    text-align: center;
+  }
+
+  .transition-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 80px);
+    letter-spacing: 2px;
+    line-height: 1.1;
+    color: var(--trek-white);
+  }
+
+  .transition-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+
+  /* ── SLIDE 5: AFTER ── */
+  #slide-5 { background: #0A0A0A; }
+
+  .after-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--trek-red);
+    text-transform: uppercase;
+    border: 1px solid rgba(227,24,55,0.3);
+    padding: 6px 16px;
+    margin-bottom: 32px;
+    border-radius: 2px;
+  }
+
+  .after-verdict .verdict-word {
+    color: rgba(255,255,255,0.8);
+  }
+
+  .workflow-step.after-step .step-badge {
+    color: var(--trek-red);
+    background: rgba(227,24,55,0.08);
+    border: 1px solid rgba(227,24,55,0.15);
+  }
+
+  .workflow-step.after-step .step-num {
+    color: var(--trek-red);
+  }
+
+  /* ── SLIDE 6: DASHBOARD ── */
+  #slide-6 { background: #080808; padding: 60px 40px; }
+
+  .dashboard-wrapper {
+    max-width: 960px;
+    width: 100%;
+  }
+
+  .dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .dash-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--trek-white);
+  }
+
+  .dash-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--trek-muted);
+  }
+
+  .dash-red-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--trek-red);
+    margin-right: 6px;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .dealer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .dealer-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dealer-card.top-pick {
+    border-color: rgba(227,24,55,0.3);
+    background: rgba(227,24,55,0.04);
+  }
+
+  .dealer-card.top-pick::before {
+    content: 'TOP PRIORITY';
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--trek-red);
+  }
+
+  .dealer-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--trek-white);
+    margin-bottom: 2px;
+  }
+
+  .dealer-location {
+    font-size: 11px;
+    color: var(--trek-muted);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .score-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--trek-muted);
+    text-transform: uppercase;
+  }
+
+  .score-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    background: var(--trek-red);
+    border-radius: 2px;
+    transition: width 1.5s ease;
+    width: 0%;
+  }
+
+  .score-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--trek-red);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .insight-list {
+    list-style: none;
+    margin-bottom: 12px;
+  }
+
+  .insight-list li {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    padding: 3px 0;
+    padding-left: 12px;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  .insight-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--trek-red);
+    font-size: 9px;
+  }
+
+  .suggested-action {
+    background: rgba(227,24,55,0.08);
+    border-left: 2px solid var(--trek-red);
+    padding: 8px 10px;
+    border-radius: 0 2px 2px 0;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+
+  .suggested-action span {
+    color: var(--trek-muted);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .dash-footer {
+    display: flex;
+    gap: 16px;
+  }
+
+  .mini-stat {
+    flex: 1;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 16px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .mini-stat .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--trek-white);
+    display: block;
+  }
+
+  .mini-stat .stat-val.red { color: var(--trek-red); }
+
+  .mini-stat .stat-label {
+    font-size: 10px;
+    color: var(--trek-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .trend-up {
+    color: #4ade80;
+    font-size: 10px;
+    margin-left: 4px;
+  }
+
+  /* ── SLIDE 7: IMPACT ── */
+  #slide-7 { background: var(--trek-dark); text-align: center; }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 700px;
+    width: 100%;
+    margin-top: 48px;
+  }
+
+  .impact-item {
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+    padding: 32px 24px;
+    border-radius: 4px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .impact-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--trek-red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s ease;
+  }
+
+  .impact-item.visible::after { transform: scaleX(1); }
+
+  .impact-icon {
+    font-size: 22px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .impact-item h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--trek-white);
+    margin-bottom: 8px;
+  }
+
+  .impact-item p {
+    font-size: 13px;
+    color: var(--trek-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* ── SLIDE 8: PILOT PLAN ── */
+  #slide-8 { background: #0D0D0D; }
+
+  .pilot-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 48px;
+    position: relative;
+  }
+
+  .pilot-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 15%;
+    width: 70%; height: 1px;
+    background: linear-gradient(90deg, var(--trek-red), rgba(227,24,55,0.3));
+  }
+
+  .pilot-step {
+    text-align: center;
+    padding: 0 20px;
+    position: relative;
+  }
+
+  .pilot-num {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid var(--trek-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--trek-red);
+    background: var(--trek-dark);
+    position: relative;
+    z-index: 1;
+  }
+
+  .pilot-step:first-child .pilot-num {
+    background: var(--trek-red);
+    color: var(--trek-white);
+  }
+
+  .pilot-step h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--trek-white);
+    margin-bottom: 10px;
+  }
+
+  .pilot-step p {
+    font-size: 12px;
+    color: var(--trek-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .pilot-timeline {
+    margin-top: 48px;
+    text-align: center;
+  }
+
+  .pilot-timeline p {
+    font-size: 13px;
+    color: var(--trek-muted);
+  }
+
+  .pilot-timeline strong {
+    color: var(--trek-white);
+  }
+
+  /* ── SLIDE 9: CLOSING ── */
+  #slide-9 {
+    background: var(--trek-dark);
+    text-align: center;
+    position: relative;
+  }
+
+  #slide-9::before {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(227,24,55,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .closing-eyebrow {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--trek-muted);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .closing-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 7vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    color: var(--trek-white);
+  }
+
+  .closing-title .line2 {
+    color: var(--trek-red);
+    display: block;
+  }
+
+  .closing-sub {
+    font-size: 15px;
+    color: var(--trek-muted);
+    margin-top: 32px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    max-width: 480px;
+  }
+
+  .closing-cta {
+    margin-top: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .cta-btn {
+    background: var(--trek-red);
+    color: var(--trek-white);
+    border: none;
+    padding: 14px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: opacity 0.2s;
+  }
+
+  .cta-btn:hover { opacity: 0.85; }
+
+  .cta-secondary {
+    font-size: 12px;
+    color: var(--trek-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .trek-footer-mark {
+    position: absolute;
+    bottom: 32px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.1);
+  }
+
+  /* ── SCROLL HINT ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.4;
+  }
+
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--trek-muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-arrow {
+    width: 20px; height: 20px;
+    border-right: 1.5px solid var(--trek-muted);
+    border-bottom: 1.5px solid var(--trek-muted);
+    transform: rotate(45deg);
+    animation: bounce-arrow 1.5s infinite;
+  }
+
+  @keyframes bounce-arrow {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(4px); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .slide { padding: 60px 24px; }
+    .problem-grid, .dealer-grid, .impact-grid, .pilot-steps { grid-template-columns: 1fr; }
+    .pilot-steps::before { display: none; }
+    .dash-footer { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav id="nav-dots">
+  <div class="dot active" onclick="scrollToSlide(1)" title="Intro"></div>
+  <div class="dot" onclick="scrollToSlide(2)" title="Problem"></div>
+  <div class="dot" onclick="scrollToSlide(3)" title="Before"></div>
+  <div class="dot" onclick="scrollToSlide(4)" title="Shift"></div>
+  <div class="dot" onclick="scrollToSlide(5)" title="After"></div>
+  <div class="dot" onclick="scrollToSlide(6)" title="Dashboard"></div>
+  <div class="dot" onclick="scrollToSlide(7)" title="Impact"></div>
+  <div class="dot" onclick="scrollToSlide(8)" title="Pilot"></div>
+  <div class="dot" onclick="scrollToSlide(9)" title="Close"></div>
+</nav>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 1: HERO -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-1">
+  <div class="trek-wordmark fade-up">Trek Bicycle Corporation</div>
+  <div class="hero-eyebrow fade-up delay-1">Internal Innovation Proposal · 2025</div>
+  <div class="hero-title fade-up delay-2">AI<br><span class="red">Champions</span></div>
+  <div class="hero-subtitle fade-up delay-3">Transforming how our sales team sells — smarter, faster, better.</div>
+  <div class="hero-line fade-in delay-4"></div>
+  <div class="hero-meta fade-in delay-5">Territory Sales · National Rollout Plan</div>
+  <div class="scroll-hint fade-in delay-6">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 2: THE PROBLEM -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-2">
+  <div class="section-label fade-up">The Problem</div>
+  <div class="section-title fade-up delay-1">Our reps are spending<br>time in the wrong places.</div>
+
+  <div class="problem-grid">
+    <div class="problem-card fade-up delay-2">
+      <span class="problem-icon">🗂️</span>
+      <h3>No Clear Prioritization</h3>
+      <p>Reps manually sort through 50+ accounts with no scoring or signal on who needs attention most.</p>
+    </div>
+    <div class="problem-card fade-up delay-3">
+      <span class="problem-icon">📋</span>
+      <h3>Walking In Blind</h3>
+      <p>Pre-visit prep is inconsistent. Most walk in without knowing inventory gaps, competitor risk, or product opportunities.</p>
+    </div>
+    <div class="problem-card fade-up delay-4">
+      <span class="problem-icon">🔁</span>
+      <h3>Reactive Follow-Up</h3>
+      <p>Post-visit CRM notes are manual, delayed, and inconsistent — meaning insights stay siloed and can't scale.</p>
+    </div>
+  </div>
+
+  <div class="time-stat fade-up delay-5">
+    <div class="big-num">6+</div>
+    <p>Hours per week lost to admin, guesswork, and reactive prep — per rep.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 3: BEFORE -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-3">
+  <div style="max-width:800px;width:100%;text-align:left;">
+    <div class="before-tag fade-up">Current State</div>
+    <div class="section-title fade-up delay-1">The "Before"<br>Workflow</div>
+
+    <div class="workflow-container">
+      <div class="workflow-step fade-up delay-1">
+        <span class="step-num">01</span>
+        <div class="step-content">
+          <h4>Manual Account Review</h4>
+          <p>Reps scan spreadsheets, old emails, and CRM history to decide who to visit — no consistent criteria.</p>
+        </div>
+        <div class="step-badge">~90 min/week</div>
+      </div>
+      <div class="workflow-step fade-up delay-2">
+        <span class="step-num">02</span>
+        <div class="step-content">
+          <h4>Gut-Feel Visit Routing</h4>
+          <p>Territory routing is based on relationship familiarity, not opportunity data. High-upside accounts get skipped.</p>
+        </div>
+        <div class="step-badge">Inconsistent</div>
+      </div>
+      <div class="workflow-step fade-up delay-3">
+        <span class="step-num">03</span>
+        <div class="step-content">
+          <h4>Underprepared Conversations</h4>
+          <p>Without a pre-visit brief, reps miss inventory gaps, product reccos, and competitive intel that should drive the meeting.</p>
+        </div>
+        <div class="step-badge">Revenue left behind</div>
+      </div>
+      <div class="workflow-step fade-up delay-4">
+        <span class="step-num">04</span>
+        <div class="step-content">
+          <h4>Manual CRM Updates After</h4>
+          <p>Post-visit notes get logged days later (or not at all). No system captures what to do next or tracks follow-through.</p>
+        </div>
+        <div class="step-badge">Data loss</div>
+      </div>
+    </div>
+
+    <div class="verdict fade-up delay-5">
+      <div class="verdict-word">Manual.</div>
+      <div class="verdict-word">Inconsistent.</div>
+      <div class="verdict-word">Reactive.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 4: TRANSITION -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-4">
+  <div class="transition-text fade-up">Now imagine<br>this instead.</div>
+  <div class="transition-sub fade-up delay-2">Same territory. Same accounts. Completely different execution.</div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 5: AFTER -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-5">
+  <div style="max-width:800px;width:100%;text-align:left;">
+    <div class="after-tag fade-up">AI-Powered State</div>
+    <div class="section-title fade-up delay-1">The "After"<br>Workflow</div>
+
+    <div class="workflow-container">
+      <div class="workflow-step after-step fade-up delay-1">
+        <span class="step-num">01</span>
+        <div class="step-content">
+          <h4>AI Ranks the Week's Opportunities</h4>
+          <p>Every account is scored by sell-through velocity, inventory gaps, last visit lag, and growth potential. Top accounts surface automatically.</p>
+        </div>
+        <div class="step-badge">Automated</div>
+      </div>
+      <div class="workflow-step after-step fade-up delay-2">
+        <span class="step-num">02</span>
+        <div class="step-content">
+          <h4>Pre-Visit Brief Delivered to Rep</h4>
+          <p>Before every call, the rep gets: key insights, product gaps, competitive flags, and a recommended conversation focus. Ready in seconds.</p>
+        </div>
+        <div class="step-badge">Always prepared</div>
+      </div>
+      <div class="workflow-step after-step fade-up delay-3">
+        <span class="step-num">03</span>
+        <div class="step-content">
+          <h4>Confident, Focused Dealer Visit</h4>
+          <p>Walk in knowing exactly what to sell, what to fix, and what the dealer needs to grow. Every conversation moves the needle.</p>
+        </div>
+        <div class="step-badge">High-value visits</div>
+      </div>
+      <div class="workflow-step after-step fade-up delay-4">
+        <span class="step-num">04</span>
+        <div class="step-content">
+          <h4>Automated Follow-Up + CRM Sync</h4>
+          <p>Post-visit notes, action items, and next steps are logged automatically — no manual entry, no dropped balls, full team visibility.</p>
+        </div>
+        <div class="step-badge">Zero gaps</div>
+      </div>
+    </div>
+
+    <div class="verdict after-verdict fade-up delay-5">
+      <div class="verdict-word">Prioritized.</div>
+      <div class="verdict-word">Prepared.</div>
+      <div class="verdict-word">Consistent.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 6: DASHBOARD -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-6">
+  <div class="section-label fade-up">The Tool</div>
+  <div class="section-title fade-up delay-1" style="text-align:center;margin-bottom:32px;">What reps actually see.</div>
+
+  <div class="dashboard-wrapper fade-up delay-2">
+    <div class="dashboard-header">
+      <div class="dash-title">TERRITORY INTELLIGENCE DASHBOARD</div>
+      <div class="dash-meta"><span class="dash-red-dot"></span>LIVE · WEEK OF MAR 24</div>
+    </div>
+
+    <div class="dealer-grid">
+
+      <!-- Card 1 -->
+      <div class="dealer-card top-pick">
+        <div class="dealer-name">Summit Cycles — Denver, CO</div>
+        <div class="dealer-location">IBD · Last Visit: 18 days ago</div>
+        <div class="score-row">
+          <div class="score-label">Opp Score</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" data-fill="92"></div></div>
+          <div class="score-num">92</div>
+        </div>
+        <ul class="insight-list">
+          <li>Low inventory on Marlin 5 — top-selling entry MTB SKU</li>
+          <li>Competitor rep visited 2 weeks ago (Specialized)</li>
+          <li>E-bike sell-through up 34% vs. same period last year</li>
+        </ul>
+        <div class="suggested-action">
+          <span>Suggested Focus</span>
+          Push Rail 9.5 and Powerfly lineup. Lead with Q2 co-op incentive.
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="dealer-card">
+        <div class="dealer-name">High Country Bike & Ski — Bozeman, MT</div>
+        <div class="dealer-location">IBD · Last Visit: 31 days ago</div>
+        <div class="score-row">
+          <div class="score-label">Opp Score</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" data-fill="78"></div></div>
+          <div class="score-num">78</div>
+        </div>
+        <ul class="insight-list">
+          <li>Domane SL series underordered vs. last season's velocity</li>
+          <li>New owner took over Jan '25 — relationship needs rebuild</li>
+        </ul>
+        <div class="suggested-action">
+          <span>Suggested Focus</span>
+          Road category reorder + intro to Trek B2B portal for new owner.
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="dealer-card">
+        <div class="dealer-name">Wasatch Wheelhouse — Salt Lake City, UT</div>
+        <div class="dealer-location">IBD · Last Visit: 9 days ago</div>
+        <div class="score-row">
+          <div class="score-label">Opp Score</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" data-fill="61"></div></div>
+          <div class="score-num">61</div>
+        </div>
+        <ul class="insight-list">
+          <li>Healthy inventory levels — no urgent gap</li>
+          <li>Staff turnover flagged — product knowledge training needed</li>
+        </ul>
+        <div class="suggested-action">
+          <span>Suggested Focus</span>
+          Schedule a Bontrager accessory training session. No hard sell.
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="dealer-card">
+        <div class="dealer-name">Teton Bike Works — Jackson, WY</div>
+        <div class="dealer-location">IBD · Last Visit: 42 days ago</div>
+        <div class="score-row">
+          <div class="score-label">Opp Score</div>
+          <div class="score-bar-bg"><div class="score-bar-fill" data-fill="85"></div></div>
+          <div class="score-num">85</div>
+        </div>
+        <ul class="insight-list">
+          <li>Slash + Fuel EX demand spiking — pre-season MTB wave</li>
+          <li>Past-due on Q1 co-op reimbursement documentation</li>
+        </ul>
+        <div class="suggested-action">
+          <span>Suggested Focus</span>
+          Full-suspension reorder + assist with co-op claim. High urgency.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Mini stats footer -->
+    <div class="dash-footer fade-up delay-3">
+      <div class="mini-stat">
+        <span class="stat-val red">8</span>
+        <span class="stat-label">Visits This Week</span>
+      </div>
+      <div class="mini-stat">
+        <span class="stat-val">$124K<span class="trend-up">↑</span></span>
+        <span class="stat-label">Projected Pipeline</span>
+      </div>
+      <div class="mini-stat">
+        <span class="stat-val">3</span>
+        <span class="stat-label">Urgent Reorders</span>
+      </div>
+      <div class="mini-stat">
+        <span class="stat-val">91%</span>
+        <span class="stat-label">CRM Completion</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 7: IMPACT -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-7">
+  <div class="section-label fade-up">The Outcome</div>
+  <div class="section-title fade-up delay-1" style="text-align:center;">What this<br>actually changes.</div>
+
+  <div class="impact-grid">
+    <div class="impact-item fade-up delay-2">
+      <span class="impact-icon">📈</span>
+      <h3>More Revenue Per Visit</h3>
+      <p>Prepared reps close larger orders. Prioritized accounts get the right pitch at the right time.</p>
+    </div>
+    <div class="impact-item fade-up delay-3">
+      <span class="impact-icon">⏱️</span>
+      <h3>Less Time on Admin</h3>
+      <p>Automated logging and prep cuts 6+ hours of manual work per week — redirected into selling time.</p>
+    </div>
+    <div class="impact-item fade-up delay-4">
+      <span class="impact-icon">🤝</span>
+      <h3>Stronger Dealer Relationships</h3>
+      <p>Dealers notice when a rep walks in prepared. Trust is built faster. Loyalty follows.</p>
+    </div>
+    <div class="impact-item fade-up delay-5">
+      <span class="impact-icon">🎯</span>
+      <h3>Consistent Team Execution</h3>
+      <p>Every rep runs the same playbook. No more gap between top performers and the rest of the team.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 8: PILOT PLAN -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-8">
+  <div class="section-label fade-up">The Plan</div>
+  <div class="section-title fade-up delay-1" style="text-align:center;">Simple. Fast.<br>Measurable.</div>
+
+  <div class="pilot-steps">
+    <div class="pilot-step fade-up delay-2">
+      <div class="pilot-num">1</div>
+      <h4>Build</h4>
+      <p>Pilot in one territory. Connect to existing CRM + sell-through data. Test with a single rep team for 60 days.</p>
+    </div>
+    <div class="pilot-step fade-up delay-3">
+      <div class="pilot-num">2</div>
+      <h4>Measure</h4>
+      <p>Track: time saved on prep, revenue per visit, CRM completion rate, and dealer satisfaction scores.</p>
+    </div>
+    <div class="pilot-step fade-up delay-4">
+      <div class="pilot-num">3</div>
+      <h4>Scale</h4>
+      <p>Roll out to all regions. Train reps in 1-day workshop. Full deployment by Q3.</p>
+    </div>
+  </div>
+
+  <div class="pilot-timeline fade-up delay-5">
+    <p><strong>60-day pilot → Q2 results → Q3 scale</strong></p>
+    <p style="margin-top:8px;">Low cost to start. High ROI ceiling. Clear proof points before full commitment.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SLIDE 9: CLOSING -->
+<!-- ══════════════════════════════════════════ -->
+<section class="slide" id="slide-9">
+  <div class="closing-eyebrow fade-up">Trek · Sales Innovation</div>
+  <div class="closing-title fade-up delay-1">
+    AI is how<br>
+    <span class="line2">we sell better.</span>
+  </div>
+  <div class="closing-sub fade-up delay-2">
+    Not a future experiment. A practical tool — ready to build, ready to prove, ready to scale.
+  </div>
+  <div class="closing-cta fade-up delay-3">
+    <button class="cta-btn">Let's Pilot This</button>
+    <div class="cta-cta-secondary"></div>
+  </div>
+  <div class="trek-footer-mark fade-in delay-4">TREK BICYCLE CORPORATION · AI CHAMPIONS PROGRAM</div>
+</section>
+
+<script>
+  // ── Intersection Observer for fade animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate score bars
+        entry.target.querySelectorAll('.score-bar-fill').forEach(bar => {
+          const fill = bar.dataset.fill;
+          setTimeout(() => { bar.style.width = fill + '%'; }, 600);
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-up, .fade-in, .impact-item').forEach(el => {
+    observer.observe(el);
+  });
+
+  // ── Progress bar + nav dots
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  const progressBar = document.getElementById('progress-bar');
+
+  function updateNav() {
+    const scrollY = window.scrollY;
+    const totalHeight = document.body.scrollHeight - window.innerHeight;
+    progressBar.style.width = (scrollY / totalHeight * 100) + '%';
+
+    slides.forEach((slide, i) => {
+      const rect = slide.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.5 && rect.bottom >= window.innerHeight * 0.5) {
+        dots.forEach(d => d.classList.remove('active'));
+        if (dots[i]) dots[i].classList.add('active');
+      }
+    });
+  }
+
+  window.addEventListener('scroll', updateNav, { passive: true });
+
+  function scrollToSlide(n) {
+    const slide = document.getElementById('slide-' + n);
+    if (slide) slide.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── Trigger hero on load
+  window.addEventListener('load', () => {
+    document.querySelectorAll('#slide-1 .fade-up, #slide-1 .fade-in').forEach(el => {
+      el.classList.add('visible');
+    });
+  });
+</script>
+</body>
+</html>
